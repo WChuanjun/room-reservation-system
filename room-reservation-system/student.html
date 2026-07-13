@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>学生端-教室预约</title>
+    <style>
+        *{margin:0;padding:0;font-family:微软雅黑}
+        header{background:#224b9c;color:#fff;padding:16px 30px;display:flex;justify-content:space-between;align-items:center}
+        .container{width:90%;margin:20px auto}
+        .box{background:#fff;padding:20px;border-radius:8px;margin-bottom:20px;box-shadow:0 1px 8px #eee}
+        h3{margin-bottom:15px;color:#224b9c}
+        .search-row{display:flex;gap:12px;margin-bottom:15px;flex-wrap:wrap}
+        .search-row input,.search-row select{padding:8px;border:1px solid #ccc;border-radius:4px}
+        table{width:100%;border-collapse:collapse;margin:10px 0}
+        th,td{border:1px solid #ddd;padding:10px;text-align:center}
+        th{background:#f3f7ff}
+        button{padding:8px 16px;background:#224b9c;color:#fff;border:none;border-radius:4px;cursor:pointer}
+        .red{background:#dc3545}
+        .mask{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.4);display:none;justify-content:center;align-items:center}
+        .pop{width:450px;background:#fff;padding:25px;border-radius:10px}
+        .pop-item{margin:12px 0}
+    </style>
+</head>
+<body>
+    <header>
+        <h2>校园空教室预约平台-学生中心</h2>
+        <div>学号：<span id="myStuNo"></span> | <span id="blackTip" style="color:#ff3333"></span> <a href=" " style="color:#fff;margin-left:20px">退出登录</a ></div>
+    </header>
+    <div class="container">
+        <!-- 1.空闲教室查询 -->
+        <div class="box">
+            <h3>筛选空闲教室</h3>
+            <div class="search-row">
+                <span>校区：</span>
+                <select id="campus">
+                    <option value="主校区">主校区</option>
+                    <option value="东校区">东校区</option>
+                </select>
+                <span>楼栋：</span>
+                <input type="text" id="buildName" placeholder="如一教、实训楼">
+                <span>楼层：</span>
+                <input type="number" id="floor" placeholder="1">
+                <span>容纳人数≥</span>
+                <input type="number" id="cap" placeholder="30">
+                <span>是否投影</span>
+                <select id="proj">
+                    <option value="1">需要</option>
+                    <option value="0">不需要</option>
+                </select>
+                <button onclick="searchRoom()">查询空闲教室</button>
+            </div>
+            <table id="roomTable">
+                <tr><th>教室ID</th><th>教室编号</th><th>楼栋</th><th>楼层</th><th>容纳人数</th><th>投影</th><th>操作</th></tr>
+            </table>
+        </div>
+
+        <!-- 2.我的预约记录 -->
+        <div class="box">
+            <h3>我的预约列表</h3>
+            <table id="resTable">
+                <tr><th>预约ID</th><th>教室</th><th>起止时间</th><th>用途</th><th>审核状态</th><th>是否违约</th></tr>
+            </table>
+        </div>
+
+        <!-- 3.我的违约记录 -->
+        <div class="box">
+            <h3>违约记录</h3>
+            <div id="vioBox"></div>
+        </div>
+    </div>
+
+    <!-- 预约弹窗 -->
+    <div class="mask" id="resMask">
+        <div class="pop">
+            <h3>提交预约申请</h3>
+            <div class="pop-item">教室ID：<span id="selRoomId"></span></div>
+            <div class="pop-item">开始时间<input type="datetime-local" id="startTime"></div>
+            <div class="pop-item">结束时间<input type="datetime-local" id="endTime"></div>
+            <div class="pop-item">使用用途<input id="useText" placeholder="小组研讨/竞赛训练"></div>
+            <div style="display:flex;gap:10px;margin-top:20px">
+                <button onclick="submitReserve()">确认预约</button>
+                <button class="red" onclick="closeMask()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let stuNo = new URLSearchParams(location.search).get("stuNo");
+        document.getElementById("myStuNo").innerText = stuNo;
+        let selectRoomId = 0;
+
+        // 模拟黑名单校验（对接后端接口）
+        function checkBlack(){
+            // 请求后端student表blacklist字段
+            const black = 0; // 1=黑名单
+            if(black === 1){
+                document.getElementById("blackTip").innerText = "当前黑名单，7天内禁止预约";
+            }
+        }
+        checkBlack();
+
+        // 查询空闲教室
+        function searchRoom(){
+            const campus = document.getElementById("campus").value;
+            const build = document.getElementById("buildName").value;
+            const floor = document.getElementById("floor").value;
+            const cap = document.getElementById("cap").value;
+            const proj = document.getElementById("proj").value;
+            // 前端拼接参数，请求后端接口查询复合索引教室数据
+            const table = document.getElementById("roomTable");
+            table.innerHTML = `<tr><th>教室ID</th><th>教室编号</th><th>楼栋</th><th>楼层</th><th>容纳人数</th><th>投影</th><th>操作</th></tr>`;
+            // 模拟后端返回数据
+            const mockData = [
+                {roomId:1,code:"1-101",build:"第一教学楼",floor:1,cap:60,proj:"有"}
+            ];
+            mockData.forEach(item=>{
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${item.roomId}</td>
+                    <td>${item.code}</td>
+                    <td>${item.build}</td>
+                    <td>${item.floor}</td>
+                    <td>${item.cap}</td>
+                    <td>${item.proj}</td>
+                    <td><button onclick="openMask(${item.roomId})">预约</button></td>
+                `;
+                table.appendChild(tr);
+            })
+        }
+
+        // 打开预约弹窗
+        function openMask(rid){
+            selectRoomId = rid;
+            document.getElementById("selRoomId").innerText = rid;
+            document.getElementById("resMask").style.display="flex";
+        }
+        function closeMask(){
+            document.getElementById("resMask").style.display="none";
+        }
+
+        // 提交预约（前端传参，后端执行冲突校验SQL）
+        function submitReserve(){
+            const st = document.getElementById("startTime").value;
+            const et = document.getElementById("endTime").value;
+            const use = document.getElementById("useText").value;
+            if(!st||!et||!use){alert("请完整填写信息");return;}
+            // 调用后端接口，后端执行冲突校验、黑名单判断
+            alert("预约申请提交成功，等待管理员审核！");
+            closeMask();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>管理员后台</title>
+    <style>
+        *{margin:0;padding:0;font-family:微软雅黑}
+        header{background:#1a3670;color:#fff;padding:16px 30px;display:flex;justify-content:space-between}
+        .container{width:92%;margin:20px auto}
+        .box{background:#fff;padding:22px;border-radius:8px;margin-bottom:22px;box-shadow:0 2px 10px #eee}
+        h3{color:#1a3670;margin-bottom:16px}
+        table{width:100%;border-collapse:collapse}
+        th,td{border:1px solid #ddd;padding:11px;text-align:center}
+        th{background:#eef3ff}
+        button{padding:7px 14px;border:none;border-radius:4px;cursor:pointer}
+        .pass{background:#009944;color:#fff}
+        .reject{background:#dd3333;color:#fff}
+        .stat-item{padding:10px;border:1px solid #eee;margin:8px 0}
+    </style>
+</head>
+<body>
+    <header>
+        <h2>教室预约管理后台</h2>
+        <div>管理员：<span id="adminName"></span> <a href=" " style="color:#fff;margin-left:30px">退出</a ></div>
+    </header>
+    <div class="container">
+        <!-- 待审核预约 -->
+        <div class="box">
+            <h3>待审核预约申请</h3>
+            <table id="auditTable">
+                <tr>
+                    <th>预约ID</th>
+                    <th>学生学号</th>
+                    <th>教室</th>
+                    <th>预约时段</th>
+                    <th>用途</th>
+                    <th>操作</th>
+                </tr>
+            </table>
+        </div>
+
+        <!-- 教室使用率统计 -->
+        <div class="box">
+            <h3>教室预约使用率统计</h3>
+            <div id="statBox"></div>
+        </div>
+
+        <!-- 违约学生管理 -->
+        <div class="box">
+            <h3>黑名单/违约学生列表</h3>
+            <div id="vioStudentBox"></div>
+        </div>
+    </div>
+
+    <script>
+        const admin = new URLSearchParams(location.search).get("admin");
+        document.getElementById("adminName").innerText = admin;
+
+        // 加载待审核列表
+        function loadAudit(){
+            const table = document.getElementById("auditTable");
+            table.innerHTML = `<tr><th>预约ID</th><th>学生学号</th><th>教室</th><th>预约时段</th><th>用途</th><th>操作</th></tr>`;
+            // 模拟后端未审核数据
+            const data = [
+                {resId:1001,stuNo:"202419050111",room:"1-101",time:"2026-07-15 09:00~12:00",use:"课程设计研讨"}
+            ]
+            data.forEach(item=>{
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${item.resId}</td>
+                    <td>${item.stuNo}</td>
+                    <td>${item.room}</td>
+                    <td>${item.time}</td>
+                    <td>${item.use}</td>
+                    <td>
+                        <button class="pass" onclick="auditPass(${item.resId})">通过</button>
+                        <button class="reject" onclick="auditReject(${item.resId})">驳回</button>
+                    </td>
+                `;
+                table.appendChild(tr);
+            })
+        }
+        loadAudit();
+
+        // 审核通过
+        function auditPass(resId){
+            // 请求后端update修改audit_status=1
+            alert(`预约${resId}审核通过`);
+            loadAudit();
+        }
+        // 驳回预约
+        function auditReject(resId){
+            let msg = prompt("输入驳回备注");
+            if(msg){
+                alert(`预约${resId}已驳回`);
+                loadAudit();
+            }
+        }
+
+        // 教室统计（后端GROUP BY聚合SQL返回）
+        function loadStat(){
+            const box = document.getElementById("statBox");
+            const statData = [
+                {build:"第一教学楼",room:"1-101",count:28},
+                {build:"实训楼",room:"3-202",count:16}
+            ];
+            statData.forEach(item=>{
+                box.innerHTML += `<div class="stat-item">楼栋：${item.build} 教室${item.room} 总预约次数：${item.count}</div>`
+            })
+        }
+        loadStat();
+    </script>
+</body>
+</html>

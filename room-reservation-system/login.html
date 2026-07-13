@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>校园空教室预约系统-登录</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft Yahei"}
+        body{background:#f0f4f9;display:flex;justify-content:center;align-items:center;height:100vh}
+        .login-box{width:400px;background:#fff;padding:30px;border-radius:12px;box-shadow:0 2px 15px #ddd}
+        h2{text-align:center;color:#224b9c;margin-bottom:25px}
+        .tab{display:flex;margin-bottom:20px}
+        .tab-item{flex:1;text-align:center;padding:10px;cursor:pointer;border:1px solid #ddd}
+        .tab-item.active{background:#224b9c;color:#fff;border-color:#224b9c}
+        .form-item{margin-bottom:18px}
+        label{display:block;margin-bottom:6px;color:#555}
+        input{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;font-size:14px}
+        button{width:100%;padding:12px;background:#224b9c;color:#fff;border:none;border-radius:6px;font-size:16px;cursor:pointer}
+        button:hover{background:#1c3d80}
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h2>校园空教室智能预约系统</h2>
+        <div class="tab">
+            <div class="tab-item active" id="stuTab">学生登录</div>
+            <div class="tab-item" id="adminTab">管理员登录</div>
+        </div>
+        <div id="stuForm">
+            <div class="form-item">
+                <label>学号</label>
+                <input type="text" id="stuNo" placeholder="输入学号">
+            </div>
+            <div class="form-item">
+                <label>手机号</label>
+                <input type="text" id="stuPhone" placeholder="绑定手机号">
+            </div>
+            <button onclick="stuLogin()">登录学生端</button>
+        </div>
+        <div id="adminForm" style="display:none">
+            <div class="form-item">
+                <label>管理员账号</label>
+                <input type="text" id="adminUser" placeholder="管理员账号">
+            </div>
+            <div class="form-item">
+                <label>密码</label>
+                <input type="password" id="adminPwd" placeholder="密码">
+            </div>
+            <button onclick="adminLogin()">登录管理后台</button>
+        </div>
+    </div>
+
+    <script>
+        // 切换登录tab
+        document.getElementById('stuTab').onclick = function(){
+            this.classList.add('active');
+            document.getElementById('adminTab').classList.remove('active');
+            document.getElementById('stuForm').style.display='block';
+            document.getElementById('adminForm').style.display='none';
+        }
+        document.getElementById('adminTab').onclick = function(){
+            this.classList.add('active');
+            document.getElementById('stuTab').classList.remove('active');
+            document.getElementById('adminForm').style.display='block';
+            document.getElementById('stuForm').style.display='none';
+        }
+
+        // 学生登录跳转
+        function stuLogin(){
+            const no = document.getElementById('stuNo').value;
+            if(!no){alert("请输入学号");return;}
+            // 真实项目此处请求后端验证学号
+            location.href = "student.html?stuNo="+no;
+        }
+        // 管理员登录跳转
+        function adminLogin(){
+            const user = document.getElementById('adminUser').value;
+            if(!user){alert("请输入账号");return;}
+            location.href = "admin.html?admin="+user;
+        }
+    </script>
+</body>
+</html>
